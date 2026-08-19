@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/*.db
+data/*.db-*
+.chrome-*/
+prototype-*.png
+server.pid
+server.stdout.log
+server.stderr.log

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Check a proposed publication title against registered PRGI titles and title-admissibility rules."
+    />
+    <title>TitleGuard — publication title pre-check</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#verification-form">Skip to title check</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="TitleGuard home">
+          <span class="brand-mark" aria-hidden="true">TG</span>
+          <span>
+            <strong>TitleGuard</strong>
+            <small>Publication title pre-check</small>
+          </span>
+        </a>
+        <span class="status-chip" id="service-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          Loading registry
+        </span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">PRGI screening prototype</p>
+        <h1 id="page-title">Check a publication title</h1>
+        <p class="intro-copy">
+          See whether a proposed title is too close to a registered title,
+          conflicts with an earlier application, or breaks an admissibility rule.
+        </p>
+        <dl class="registry-summary" aria-label="Service information">
+          <div>
+            <dt id="registry-count">—</dt>
+            <dd>titles indexed</dd>
+          </div>
+          <div>
+            <dt id="active-count">—</dt>
+            <dd>active applications</dd>
+          </div>
+          <div>
+            <dt>Under 2 sec</dt>
+            <dd>response target</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="verification-card" id="verify" aria-labelledby="form-title">
+        <div class="form-panel">
+          <div class="section-heading">
+            <p class="kicker">Title details</p>
+            <h2 id="form-title">Enter the proposed title</h2>
+            <p>Only the title is required. Other details help provide context.</p>
+          </div>
+
+          <form id="verification-form">
+            <div class="field">
+              <label for="title">Publication title</label>
+              <div class="input-wrap">
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  maxlength="180"
+                  autocomplete="off"
+                  placeholder="For example, Namascar Bharat"
+                  required
+                  aria-describedby="title-help"
+                />
+                <span class="character-count"><span id="title-count">0</span>/180</span>
+              </div>
+              <p class="field-help" id="title-help">
+                Enter it exactly as the applicant intends to publish it.
+              </p>
+            </div>
+
+            <details class="optional-fields">
+              <summary>Add language, periodicity and state</summary>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="language">Language</label>
+                  <select id="language" name="language">
+                    <option>Auto-detect</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="periodicity">Periodicity</label>
+                  <select id="periodicity" name="periodicity">
+                    <option value="">Select if known</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="state">Publication state</label>
+                  <select id="state" name="state">
+                    <option value="">Select if known</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" id="verify-button">
+                <span>Check this title</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <p>Advisory result only; official approval remains with PRGI.</p>
+            </div>
+          </form>
+
+          <div class="example-group" aria-label="Example titles">
+            <span>Try:</span>
+            <button type="button" class="text-button example" data-title="Namascar Bharat">
+              spelling change
+            </button>
+            <button type="button" class="text-button example" data-title="Dainik The Hindu Weekly">
+              periodicity change
+            </button>
+            <button type="button" class="text-button example" data-title="Hindu Indian Express">
+              combined title
+            </button>
+            <button type="button" class="text-button example" data-title="Today Evening">
+              translated meaning
+            </button>
+            <button type="button" class="text-button example" data-title="Meadow Circuit Review">
+              distinctive title
+            </button>
+          </div>
+        </div>
+
+        <div class="result-panel" id="result-panel" aria-live="polite">
+          <div class="empty-result" id="empty-result">
+            <span class="empty-mark" aria-hidden="true">Aa</span>
+            <div>
+              <h2>Your result will appear here</h2>
+              <p>We will show the decision, probability, reasons and closest titles.</p>
+            </div>
+          </div>
+
+          <div class="loading-result" id="loading-result" hidden>
+            <span class="loader" aria-hidden="true"></span>
+            <div>
+              <h2>Checking the title</h2>
+              <p>Searching registered titles and current applications…</p>
+            </div>
+          </div>
+
+          <div class="error-result" id="error-result" hidden>
+            <h2>We could not check this title</h2>
+            <p id="error-message"></p>
+          </div>
+
+          <div class="verification-result" id="verification-result" hidden>
+            <div class="decision-header">
+              <div>
+                <span class="decision-badge" id="decision-badge"></span>
+                <h2 id="reason-title"></h2>
+                <p id="reason-detail"></p>
+              </div>
+              <div class="probability-block">
+                <strong id="probability-value">—</strong>
+                <span>estimated chance of verification</span>
+              </div>
+            </div>
+
+            <div class="probability-track" aria-hidden="true">
+              <span id="probability-bar"></span>
+            </div>
+            <div class="result-meta">
+              <span><strong id="similarity-value">—</strong> strongest similarity</span>
+              <span><strong id="processing-value">—</strong> processing time</span>
+              <span><strong id="confidence-value">—</strong> evidence confidence</span>
+            </div>
+
+            <section class="result-section" id="rule-section" hidden>
+              <h3>Rules that affected this result</h3>
+              <div class="rule-list" id="rule-list"></div>
+            </section>
+
+            <details class="result-section evidence-details" open>
+              <summary>
+                Closest matching titles
+                <span id="match-count"></span>
+              </summary>
+              <div class="matches" id="matches"></div>
+            </details>
+
+            <section class="result-section guidance-box">
+              <h3>What you can do</h3>
+              <ul id="suggestion-list"></ul>
+            </section>
+
+            <div class="result-actions">
+              <button class="secondary-button" type="button" id="edit-title">
+                Edit title
+              </button>
+              <button class="primary-button compact" type="button" id="save-application">
+                Add to current applications
+              </button>
+            </div>
+            <p class="method-note" id="method-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checks-section" aria-labelledby="checks-title">
+        <div class="section-heading compact-heading">
+          <p class="kicker">Complete screening</p>
+          <h2 id="checks-title">What the system checks</h2>
+        </div>
+        <ul class="check-list">
+          <li><strong>Similar spelling</strong><span>Minor edits, punctuation and spacing</span></li>
+          <li><strong>Similar sound</strong><span>Phonetic and transliteration variants</span></li>
+          <li><strong>Prefixes and suffixes</strong><span>The, India, News, Samachar and similar words</span></li>
+          <li><strong>Restricted words</strong><span>Police, Crime, CBI, CID, Army and related terms</span></li>
+          <li><strong>Combined titles</strong><span>Parts joined from two existing titles</span></li>
+          <li><strong>Equivalent meaning</strong><span>Matching concepts across supported languages</span></li>
+          <li><strong>Periodicity changes</strong><span>Daily, weekly or monthly added to an existing title</span></li>
+          <li><strong>Earlier applications</strong><span>Similar pending titles receive priority</span></li>
+        </ul>
+      </section>
+
+      <section class="applications-section" id="applications" aria-labelledby="applications-title">
+        <div class="applications-heading">
+          <div>
+            <p class="kicker">First submitted, first considered</p>
+            <h2 id="applications-title">Current applications</h2>
+          </div>
+          <button class="text-button" type="button" id="refresh-applications">
+            Refresh
+          </button>
+        </div>
+        <div class="application-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Application</th>
+                <th>Proposed title</th>
+                <th>Language / State</th>
+                <th>Result</th>
+                <th>Status</th>
+                <th>Submitted</th>
+              </tr>
+            </thead>
+            <tbody id="application-rows">
+              <tr>
+                <td colspan="6" class="table-empty">No prototype applications yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>TitleGuard prototype</strong>
+      <p>
+        Uses the locally compiled PRGI title registry. Results are explainable
+        screening guidance, not an official registration decision.
+      </p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
